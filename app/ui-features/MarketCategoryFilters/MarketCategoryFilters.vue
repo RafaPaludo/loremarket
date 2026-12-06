@@ -33,7 +33,7 @@
       class="text-sm text-muted"
       role="status"
     >
-      Não foi possível carregar as categorias.
+      Categories could not be loaded.
     </p>
   </div>
 </template>
