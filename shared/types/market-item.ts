@@ -1,5 +1,10 @@
 export type Open5eItemType = 'items' | 'magicitems'
 
+export interface MarketItemCategory {
+  key: string
+  name: string
+}
+
 export interface MarketItem {
   id: string
   name: string

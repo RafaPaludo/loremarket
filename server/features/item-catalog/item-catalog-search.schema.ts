@@ -17,7 +17,12 @@ const itemSchema = z.object({
 export const ItemCatalogSearchSchema = {
   query: z.object({
     search: z.string().trim().max(100).optional(),
-    category: z.string().trim().max(80).optional(),
+    categories: z.union([
+      z.string().trim().min(1),
+      z.array(z.string().trim().min(1))
+    ]).transform(value => Array.isArray(value) ? value : value.split(','))
+      .pipe(z.array(z.string().trim().min(1).max(80)).max(24))
+      .optional(),
     type: z.enum(['items', 'magicitems']).default('items'),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(20)

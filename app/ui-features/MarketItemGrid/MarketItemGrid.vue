@@ -35,6 +35,7 @@ import type { MarketItemCatalogSearchResponse } from '~~/shared/types/market-ite
 
 const props = defineProps<{
   search: string
+  categories: string[]
   requestId: number
 }>()
 
@@ -47,8 +48,11 @@ const hasSearched = ref(false)
 const { data, pending, error, execute } = await useFetch<MarketItemCatalogSearchResponse>('/api/catalog/items', {
   // Impede que seja feita uma busca inicial.
   immediate: false,
+  // Os valores só mudam a consulta quando o botão Buscar incrementa requestId.
+  watch: false,
   query: computed(() => ({
-    search: props.search || undefined
+    search: props.search || undefined,
+    categories: props.categories.length ? props.categories : undefined
   }))
 })
 
