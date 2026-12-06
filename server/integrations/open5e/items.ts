@@ -7,7 +7,7 @@ export async function fetchOpen5eItems(options: {
   page: number
   limit: number
   search?: string
-  category?: string
+  categories?: string[]
 }): Promise<Open5eItemList> {
   const config = useRuntimeConfig()
   const response: unknown = await $fetch(`${config.open5eApiBaseUrl}/${options.type}/`, {
@@ -17,7 +17,7 @@ export async function fetchOpen5eItems(options: {
       ordering: 'name',
       // busca correspondência da busca na OpenApi5e
       name__icontains: options.search,
-      category: options.category
+      category__in: options.categories?.join(',')
     }
   })
 
