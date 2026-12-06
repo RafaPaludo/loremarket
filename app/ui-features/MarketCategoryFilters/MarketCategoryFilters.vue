@@ -1,7 +1,7 @@
 <template>
   <div
     class="mx-auto w-full max-w-6xl px-4 pb-2"
-    aria-label="Filtrar por categoria"
+    aria-label="Filter by category"
   >
     <p class="mb-2 text-sm font-medium text-highlighted">
       Categories
