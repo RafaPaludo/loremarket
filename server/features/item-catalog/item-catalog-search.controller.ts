@@ -13,11 +13,11 @@ export async function searchItemCatalogController(query: unknown) {
     })
   }
 
-  const { type, page, limit, search, categories } = parsedQuery.data
+  const { page, limit, search, categories } = parsedQuery.data
   let response
 
   try {
-    response = await fetchOpen5eItems({ type, page, limit, search, categories })
+    response = await fetchOpen5eItems({ page, limit, search, categories })
   } catch {
     throw createError({
       statusCode: 502,

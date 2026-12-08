@@ -5,6 +5,15 @@ export async function fetchOpen5eItemCategories() {
   const response: unknown = await $fetch(`${config.open5eApiBaseUrl}/itemcategories/`, {
     query: { limit: 100, ordering: 'name' }
   })
+  // Categoria virtual de itens mágicos.
+  const MAGIC_ITENS_VIRTUAL_CATEGORY = {
+    key: 'magic-itens-virtual-category',
+    name: 'Magic Itens'
+  }
 
-  return Open5eItemCategoriesSchema.parse(response).results
+  const parsedResults = Open5eItemCategoriesSchema.parse(response).results
+
+  return [...parsedResults, MAGIC_ITENS_VIRTUAL_CATEGORY].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+  )
 }
