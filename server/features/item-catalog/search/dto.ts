@@ -19,14 +19,17 @@ export function toItemDto(item: Open5eItemList['results'][number]): Item {
 }
 
 export function toItemCatalogSearchResponseDto(
-  response: Open5eItemList,
-  query: Pick<ItemCatalogSearchQuery, 'page' | 'limit'>
+  items: Open5eItemList['results'],
+  query: Pick<ItemCatalogSearchQuery, 'page' | 'limit'> & {
+    count: number
+    hasNextPage: boolean
+  }
 ): ItemCatalogSearchResponse {
   return {
-    count: response.count,
+    count: query.count,
     page: query.page,
     limit: query.limit,
-    hasNextPage: response.next !== null,
-    items: response.results.map(toItemDto)
+    hasNextPage: query.hasNextPage,
+    items: items.map(toItemDto)
   }
 }
