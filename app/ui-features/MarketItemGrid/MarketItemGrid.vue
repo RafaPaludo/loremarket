@@ -36,6 +36,7 @@ import type { MarketItemCatalogSearchResponse } from '~~/shared/types/market-ite
 const props = defineProps<{
   search: string
   categories: string[]
+  rarities: string[]
   requestId: number
 }>()
 
@@ -52,7 +53,8 @@ const { data, pending, error, execute } = await useFetch<MarketItemCatalogSearch
   watch: false,
   query: computed(() => ({
     search: props.search || undefined,
-    categories: props.categories.length ? props.categories : undefined
+    categories: props.categories.length ? props.categories : undefined,
+    rarity__in: props.rarities.length ? props.rarities : undefined
   }))
 })
 
