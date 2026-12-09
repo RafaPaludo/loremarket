@@ -23,5 +23,8 @@ As páginas dos endpoints e a interface navegável são úteis para inspecionar 
 - `ordering=name` para ordenar por nome na origem;
 - `name__icontains` quando há termo de busca;
 - `category__in` com categorias separadas por vírgula quando há filtros.
+- `rarity__in` com chaves de raridade separadas por vírgula quando há filtros. Esse parâmetro é enviado apenas ao endpoint de itens mágicos.
+
+As raridades disponíveis são carregadas de [`/v2/itemrarities/`](https://api.open5e.com/v2/itemrarities/) e expostas ao frontend por `GET /api/catalog/rarities`. A resposta mantém os campos `name`, `key` e `rank` da Open5e; `rank` é usado para ordenar itens com nomes iguais em ordem crescente.
 
 A resposta externa é validada pelo schema local antes de ser usada. A paginação global e a combinação das fontes são responsabilidade do serviço do catálogo.

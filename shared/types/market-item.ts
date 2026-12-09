@@ -5,6 +5,12 @@ export interface MarketItemCategory {
   name: string
 }
 
+export interface MarketItemRarity {
+  key: string
+  name: string
+  rank: number
+}
+
 export interface MarketItem {
   id: string
   name: string
