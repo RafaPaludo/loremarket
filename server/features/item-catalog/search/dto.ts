@@ -1,5 +1,5 @@
-import type { Open5eItemList } from '../../integrations/open5e/items.schema'
-import type { Item, ItemCatalogSearchQuery, ItemCatalogSearchResponse } from './item-catalog-search.schema'
+import type { Open5eItemList } from '../../../integrations/open5e/items/schema'
+import type { Item, ItemCatalogSearchQuery, ItemCatalogSearchResponse } from './schema'
 
 export function toItemDto(item: Open5eItemList['results'][number]): Item {
   const price = item.cost == null ? null : Number(item.cost)
@@ -19,14 +19,17 @@ export function toItemDto(item: Open5eItemList['results'][number]): Item {
 }
 
 export function toItemCatalogSearchResponseDto(
-  response: Open5eItemList,
-  query: Pick<ItemCatalogSearchQuery, 'page' | 'limit'>
+  items: Open5eItemList['results'],
+  query: Pick<ItemCatalogSearchQuery, 'page' | 'limit'> & {
+    count: number
+    hasNextPage: boolean
+  }
 ): ItemCatalogSearchResponse {
   return {
-    count: response.count,
+    count: query.count,
     page: query.page,
     limit: query.limit,
-    hasNextPage: response.next !== null,
-    items: response.results.map(toItemDto)
+    hasNextPage: query.hasNextPage,
+    items: items.map(toItemDto)
   }
 }

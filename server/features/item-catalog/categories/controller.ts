@@ -1,8 +1,8 @@
-import { fetchOpen5eItemCategories } from '../../integrations/open5e/item-categories'
+import { listItemCategories } from './service'
 
 export async function listItemCategoriesController() {
   try {
-    return await fetchOpen5eItemCategories()
+    return await listItemCategories()
   } catch {
     throw createError({
       statusCode: 502,
