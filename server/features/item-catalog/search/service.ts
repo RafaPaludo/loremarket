@@ -5,14 +5,6 @@ import { ItemCatalogSearchSchema, type ItemCatalogSearchQuery } from './schema'
 
 const UPSTREAM_PAGE_CONCURRENCY = 5
 
-const RARITY_ORDER: Record<string, number> = {
-  'common': 1,
-  'uncommon': 2,
-  'rare': 3,
-  'very rare': 4,
-  'legendary': 5
-}
-
 /**
  * Carrega todas as páginas que correspondem aos filtros de uma fonte.
  *
@@ -27,6 +19,7 @@ async function fetchAllItemsFromSource(options: {
   limit: number
   search?: string
   categories?: string[]
+  rarities?: string[]
 }) {
   const firstPage = await fetchOpen5eItems({
     ...options,
@@ -54,8 +47,7 @@ async function fetchAllItemsFromSource(options: {
  * Ordena itens por nome, depois por raridade e finalmente por chave.
  *
  * Nomes são comparados sem diferenciar maiúsculas de minúsculas. Para nomes
- * iguais, raridade nula vem primeiro, seguida por Common, Uncommon, Rare,
- * Very Rare e Legendary; raridades desconhecidas vêm depois das conhecidas.
+ * iguais, usa o rank da Open5e em ordem crescente; raridade nula vem primeiro.
  * A chave do item desempata resultados com o mesmo nome e raridade, mantendo
  * uma ordem estável entre páginas e fontes.
  */
@@ -66,12 +58,10 @@ function compareItems(
   const nameOrder = first.name.localeCompare(second.name, 'en', { sensitivity: 'base' })
   if (nameOrder !== 0) return nameOrder
 
-  const firstRarity = first.rarity?.name.toLowerCase()
-  const secondRarity = second.rarity?.name.toLowerCase()
-  const firstRarityOrder = firstRarity == null ? 0 : (RARITY_ORDER[firstRarity] ?? 6)
-  const secondRarityOrder = secondRarity == null ? 0 : (RARITY_ORDER[secondRarity] ?? 6)
+  const firstRarityRank = first.rarity?.rank ?? 0
+  const secondRarityRank = second.rarity?.rank ?? 0
 
-  return firstRarityOrder - secondRarityOrder || first.key.localeCompare(second.key, 'en')
+  return firstRarityRank - secondRarityRank || first.key.localeCompare(second.key, 'en')
 }
 
 /**
@@ -89,17 +79,13 @@ function compareItems(
  */
 export async function searchItemCatalog(query: ItemCatalogSearchQuery) {
   const selectedCategories = query.categories ?? []
+  const selectedRarities = query['rarity__in'] ?? []
   const isOnlyMagicItemsCategory = selectedCategories.length > 0
     && selectedCategories.every(category => category === MAGIC_ITEMS_CATEGORY_KEY)
   const includesMagicItemsCategory = selectedCategories.includes(MAGIC_ITEMS_CATEGORY_KEY)
   const upstreamCategories = selectedCategories.filter(category => category !== MAGIC_ITEMS_CATEGORY_KEY)
-  const sources: Array<{ source: Open5eItemSource, categories?: string[] }> = isOnlyMagicItemsCategory
-    ? [{ source: 'magical' }]
-    : [
-        {
-          source: 'standard',
-          categories: upstreamCategories.length ? upstreamCategories : undefined
-        },
+  const sources: Array<{ source: Open5eItemSource, categories?: string[] }> = selectedRarities.length
+    ? [
         {
           source: 'magical',
           categories: includesMagicItemsCategory || upstreamCategories.length === 0
@@ -107,12 +93,27 @@ export async function searchItemCatalog(query: ItemCatalogSearchQuery) {
             : upstreamCategories
         }
       ]
+    : isOnlyMagicItemsCategory
+      ? [{ source: 'magical' }]
+      : [
+          {
+            source: 'standard',
+            categories: upstreamCategories.length ? upstreamCategories : undefined
+          },
+          {
+            source: 'magical',
+            categories: includesMagicItemsCategory || upstreamCategories.length === 0
+              ? undefined
+              : upstreamCategories
+          }
+        ]
 
   const sourceItems = await Promise.all(sources.map(({ source, categories }) => fetchAllItemsFromSource({
     source,
     limit: query.limit,
     search: query.search,
-    categories
+    categories,
+    rarities: selectedRarities.length ? selectedRarities : undefined
   })))
   const sortedItems = sourceItems.flat().sort(compareItems)
   const offset = (query.page - 1) * query.limit

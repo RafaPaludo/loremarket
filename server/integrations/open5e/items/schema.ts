@@ -1,4 +1,8 @@
 import { z } from 'zod'
+import {
+  OPEN5E_ITEM_RARITY_RANK_MAX,
+  OPEN5E_ITEM_RARITY_RANK_MIN
+} from '../constants'
 
 export const Open5eItemListSchema = z.object({
   count: z.number().int().nonnegative(),
@@ -14,7 +18,10 @@ export const Open5eItemListSchema = z.object({
     }).nullish(),
     rarity: z.object({
       name: z.string(),
-      key: z.string()
+      key: z.string(),
+      rank: z.number().int()
+        .min(OPEN5E_ITEM_RARITY_RANK_MIN)
+        .max(OPEN5E_ITEM_RARITY_RANK_MAX)
     }).nullish(),
     cost: z.union([z.string(), z.number()]).nullish(),
     document: z.object({

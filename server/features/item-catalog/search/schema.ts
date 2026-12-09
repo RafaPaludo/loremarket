@@ -1,4 +1,10 @@
 import { z } from 'zod'
+import {
+  ITEM_FILTER_KEY_MAX_LENGTH,
+  ITEM_FILTER_KEY_MIN_LENGTH,
+  MAX_SELECTED_ITEM_CATEGORIES,
+  MAX_SELECTED_ITEM_RARITIES
+} from './constants'
 
 // Esse schema de itens é provisório, ainda estou estudando o formato ideal, isso vai depender muito de quais campos queremos mostrar no card no front
 const itemSchema = z.object({
@@ -18,10 +24,18 @@ export const ItemCatalogSearchSchema = {
   query: z.object({
     search: z.string().trim().max(100).optional(),
     categories: z.union([
-      z.string().trim().min(1),
-      z.array(z.string().trim().min(1))
+      z.string().trim().min(ITEM_FILTER_KEY_MIN_LENGTH),
+      z.array(z.string().trim().min(ITEM_FILTER_KEY_MIN_LENGTH))
     ]).transform(value => Array.isArray(value) ? value : value.split(','))
-      .pipe(z.array(z.string().trim().min(1).max(80)).max(24))
+      .pipe(z.array(z.string().trim().min(ITEM_FILTER_KEY_MIN_LENGTH).max(ITEM_FILTER_KEY_MAX_LENGTH))
+        .max(MAX_SELECTED_ITEM_CATEGORIES))
+      .optional(),
+    rarity__in: z.union([
+      z.string().trim().min(ITEM_FILTER_KEY_MIN_LENGTH),
+      z.array(z.string().trim().min(ITEM_FILTER_KEY_MIN_LENGTH))
+    ]).transform(value => Array.isArray(value) ? value : value.split(','))
+      .pipe(z.array(z.string().trim().min(ITEM_FILTER_KEY_MIN_LENGTH).max(ITEM_FILTER_KEY_MAX_LENGTH))
+        .max(MAX_SELECTED_ITEM_RARITIES))
       .optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(20)

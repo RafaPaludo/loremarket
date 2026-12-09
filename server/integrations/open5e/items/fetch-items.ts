@@ -13,6 +13,7 @@ export async function fetchOpen5eItems(options: {
   limit: number
   search?: string
   categories?: string[]
+  rarities?: string[]
 }): Promise<Open5eItemList> {
   const config = useRuntimeConfig()
   const endpoint = OPEN5E_ENDPOINT_BY_SOURCE[options.source]
@@ -23,7 +24,8 @@ export async function fetchOpen5eItems(options: {
       ordering: 'name',
       // busca correspondência da busca na OpenApi5e
       name__icontains: options.search,
-      category__in: options.categories?.join(',')
+      category__in: options.categories?.join(','),
+      rarity__in: options.rarities?.join(',')
     }
   })
 
