@@ -39,6 +39,7 @@ Faça mudanças coerentes com a arquitetura existente e mantenha as instruções
 
 ## Open5e e catálogo
 
+- A documentação completa da Open5e está disponível no link: https://api.open5e.com/schema/redoc/
 - A comunicação com Open5e deve ocorrer no servidor pela integração em `server/integrations/open5e/`; o frontend chama a API interna do projeto.
 - A URL base configurável da API é `runtimeConfig.open5eApiBaseUrl`, atualmente apontada para `https://api.open5e.com/v2`.
 - O endpoint interno `/api/items` aceita `type` (`items` ou `magicitems`), `search`, `category`, `page` e `limit`. Preserve validação e limites ao ampliar a busca.
